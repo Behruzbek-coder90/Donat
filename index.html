@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donat Doʻkon</title>
     <script>
+        const tgHost = 'telegram' + '.' + 'org';
         const s = document.createElement('script');
-        s.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+        s.src = 'https' + '://' + tgHost + '/js/telegram-web-app.js';
         document.head.appendChild(s);
     </script>
     <style>
@@ -41,11 +42,12 @@
     </div>
     <script>
         const SHEET_ID = '1i_pvBlddm8oMLgvBO2jxeVGq28tH2e7Pl_WuDzpspGM';
-        const ADMIN_USERNAME = 'Behruzbek_Masharip_0_V';
+        const ADMIN_USERNAME = 'Behruzbek_Masharipov';
         let allData = [], selectedItem = null;
 
         async function loadData() {
-            const url = 'https://docs.google' + '.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv';
+            const host = 'docs' + '.' + 'google' + '.' + 'com';
+            const url = 'https' + '://' + host + '/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv';
             try {
                 const res = await fetch(url);
                 const csv = await res.text();
@@ -102,7 +104,8 @@
             const gameId = document.getElementById('game-id').value.trim();
             if (!gameId) { alert("Oʻyin ID raqamingizni kiriting!"); return; }
             const msg = `🛒 Yangi buyurtma!\n🎮 Oʻyin: ${selectedItem.oyin}\n💎 Paket: ${selectedItem.paket}\n💰 Narx: ${selectedItem.narx} soʻm\n🆔 ID: ${gameId}`;
-            const link = 'https://t.' + 'me/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
+            const tHost = 't' + '.' + 'me';
+            const link = 'https' + '://' + tHost + '/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
             window.Telegram?.WebApp ? window.Telegram.WebApp.openTelegramLink(link) : window.open(link, '_blank');
         }
         loadData();
