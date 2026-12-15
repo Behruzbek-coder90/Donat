@@ -1,122 +1,161 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donat Doʻkon</title>
-    <script>
-        const tgHost = 'telegram' + '.' + 'org';
-        const s = document.createElement('script');
-        s.src = 'https' + '://' + tgHost + '/js/telegram-web-app.js';
-        document.head.appendChild(s);
-    </script>
-    <style>
-        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 15px; }
-        h2 { text-align: center; font-size: 20px; }
-        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
-        .tab { background: #242424; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; }
-        .tab.active { background: #2ea6ff; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .card { background: #1e1e1e; border-radius: 14px; padding: 14px; text-align: center; border: 1px solid #333; }
-        .title { font-size: 16px; font-weight: bold; margin-bottom: 8px; }
-        .old-price { text-decoration: line-through; color: #ff5e5e; font-size: 12px; }
-        .price { font-size: 17px; font-weight: bold; color: #4cd964; margin: 4px 0 12px; }
-        .btn { background: #2ea6ff; color: #fff; border: none; padding: 10px; border-radius: 10px; font-weight: bold; width: 100%; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; }
-        .modal-content { background: #1e1e1e; padding: 20px; border-radius: 16px; width: 85%; max-width: 320px; text-align: center; }
-        input { width: 90%; padding: 12px; margin: 12px 0; border-radius: 10px; border: 1px solid #444; background: #2c2c2c; color: #fff; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donat Doʻkon</title>
+<script>
+window.onerror = function (m, s, l) {
+  document.body.innerHTML = '<pre style="color:#fff;padding:15px;white-space:pre-wrap">Xato: ' + m + ' (qator ' + l + ')</pre>';
+};
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:sans-serif;background:#121212;color:#fff;margin:0;padding:15px}
+h2{text-align:center;font-size:20px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px}
+.tab{background:#242424;color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:bold;white-space:nowrap;flex-shrink:0}
+.tab.active{background:#2ea6ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1e1e1e;border-radius:14px;padding:14px;text-align:center;border:1px solid #333}
+.title{font-size:16px;font-weight:bold;margin-bottom:8px}
+.old-price{text-decoration:line-through;color:#ff5e5e;font-size:12px}
+.price{font-size:17px;font-weight:bold;color:#4cd964;margin:4px 0 12px}
+.btn{background:#2ea6ff;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;width:100%}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);justify-content:center;align-items:center}
+.modal-content{background:#1e1e1e;padding:20px;border-radius:16px;width:85%;max-width:320px;text-align:center}
+input{width:90%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid #444;background:#2c2c2c;color:#fff}
+</style>
 </head>
 <body>
-    <h2>🎮 Oʻyinlar Donat Doʻkoni</h2>
-    <div id="tabs" class="tabs">Yuklanmoqda...</div>
-    <div id="products" class="grid"></div>
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <h3 id="m-title">Paket</h3>
-            <p id="m-price" style="color:#4cd964; font-weight:bold;"></p>
-            <input type="text" id="game-id" placeholder="Oʻyin ID (va Server ID) kiriting">
-            <button class="btn" onclick="sendOrder()">✅ Buyurtma berish</button>
-            <button class="btn" style="background:#555; margin-top:8px;" onclick="closeModal()">Bekor qilish</button>
-        </div>
-    </div>
-    <script>
-        const SHEET_ID = '1i_pvBlddm8oMLgvBO2jxeVGq28tH2e7Pl_WuDzpspGM';
-        const ADMIN_USERNAME = 'Behruzbek_Masharip_0_v';
-        let allData = [], selectedItem = null;
+<h2>🎮 Oʻyinlar Donat Doʻkoni</h2>
+<div id="tabs" class="tabs">Yuklanmoqda...</div>
+<div id="products" class="grid"></div>
 
-        window.sheetCallback = function(json) {
-            const rows = json.table.rows;
-            allData = rows.map(r => ({
-                oyin: r.c[0] ? String(r.c[0].v).trim() : '',
-                paket: r.c[1] ? String(r.c[1].v).trim() : '',
-                narx: r.c[2] ? Number(r.c[2].v) : 0,
-                eski_narx: r.c[4] ? Number(r.c[4].v) : 0
-            })).filter(i => i.oyin && i.paket && i.oyin !== 'oyin');
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3 id="m-title">Paket</h3>
+    <p id="m-price" style="color:#4cd964;font-weight:bold"></p>
+    <input type="text" id="game-id" placeholder="Oʻyin ID (va Server ID) kiriting">
+    <button class="btn" onclick="sendOrder()">✅ Buyurtma berish</button>
+    <button class="btn" style="background:#555;margin-top:8px" onclick="closeModal()">Bekor qilish</button>
+  </div>
+</div>
 
-            if (!allData.length) {
-                document.getElementById('tabs').innerText = "Jadval bo'sh";
-                return;
-            }
-            renderTabs();
-        };
+<script>
+const SHEET_ID = '1i_pvBlddm8oMLgvBO2jxeVGq28tH2e7Pl_WuDzpspGM';
+const ADMIN_USERNAME = 'Behruzbek_Masharip_0_v';
+let allData = [], selectedItem = null, loaded = false;
 
-        function loadData() {
-            const host = 'docs' + '.' + 'google' + '.' + 'com';
-            const sc = document.createElement('script');
-            sc.src = 'https' + '://' + host + '/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=responseHandler:sheetCallback';
-            document.body.appendChild(sc);
-        }
+function cellText(c) { return c && c.v != null ? String(c.v).trim() : ''; }
+function cellNum(c) { return c && c.v != null ? Number(String(c.v).replace(/[^\d.]/g, '')) || 0 : 0; }
 
-        function renderTabs() {
-            const games = [...new Set(allData.map(i => i.oyin))];
-            const tabsDiv = document.getElementById('tabs');
-            tabsDiv.innerHTML = '';
-            games.forEach((game, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'tab' + (idx === 0 ? ' active' : '');
-                btn.innerText = game;
-                btn.onclick = () => {
-                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    btn.classList.add('active');
-                    renderProducts(game);
-                };
-                tabsDiv.appendChild(btn);
-            });
-            renderProducts(games[0]);
-        }
+function handleJson(json) {
+  const tabsDiv = document.getElementById('tabs');
+  if (!json || !json.table) {
+    const err = json && json.errors ? json.errors.map(e => e.detailed_message || e.message).join(' | ') : 'Javob notoʻgʻri';
+    tabsDiv.innerText = 'Google xatosi: ' + err;
+    return;
+  }
+  loaded = true;
+  let lastGame = '';
+  allData = json.table.rows.map(r => {
+    const c = r.c || [];
+    const g = cellText(c[0]);
+    if (g) lastGame = g;
+    return { oyin: lastGame, paket: cellText(c[1]), narx: cellNum(c[2]), eski_narx: cellNum(c[3]) };
+  }).filter(i => i.oyin && i.paket && i.narx > 0);
 
-        function renderProducts(game) {
-            const prodDiv = document.getElementById('products');
-            prodDiv.innerHTML = '';
-            allData.filter(i => i.oyin === game).forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `<div class="title">💎 ${item.paket}</div>
-                    <div>${item.eski_narx ? `<div class="old-price">${item.eski_narx.toLocaleString()} soʻm</div>` : ''}
-                    <div class="price">${item.narx.toLocaleString()} soʻm</div></div>
-                    <button class="btn">Sotib olish</button>`;
-                card.querySelector('button').onclick = () => {
-                    selectedItem = item;
-                    document.getElementById('m-title').innerText = item.oyin + ' - ' + item.paket;
-                    document.getElementById('m-price').innerText = 'Narxi: ' + item.narx.toLocaleString() + ' soʻm';
-                    document.getElementById('modal').style.display = 'flex';
-                };
-                prodDiv.appendChild(card);
-            });
-        }
+  if (!allData.length) { tabsDiv.innerText = "Jadval bo'sh yoki ustunlar mos emas"; return; }
+  renderTabs();
+}
 
-        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+function loadJsonp() {
+  window.google = { visualization: { Query: { setResponse: handleJson } } };
+  const sc = document.createElement('script');
+  sc.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json';
+  sc.onerror = () => { document.getElementById('tabs').innerText = 'Jadval yuklanmadi. Jadval ochiq ekanini tekshiring.'; };
+  document.body.appendChild(sc);
+}
 
-        function sendOrder() {
-            const gameId = document.getElementById('game-id').value.trim();
-            if (!gameId) { alert("Oʻyin ID raqamingizni kiriting!"); return; }
-            const msg = `🛒 Yangi buyurtma!\n🎮 Oʻyin: ${selectedItem.oyin}\n💎 Paket: ${selectedItem.paket}\n💰 Narx: ${selectedItem.narx} soʻm\n🆔 ID: ${gameId}`;
-            const tHost = 't' + '.' + 'me';
-            const link = 'https' + '://' + tHost + '/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
-            window.Telegram?.WebApp ? window.Telegram.WebApp.openTelegramLink(link) : window.open(link, '_blank');
-        }
-        loadData();
-    </script>
+async function loadData() {
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json';
+    const res = await fetch(url);
+    const text = await res.text();
+    const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    handleJson(json);
+  } catch (e) {
+    loadJsonp();
+  }
+  setTimeout(() => {
+    if (!loaded && document.getElementById('tabs').innerText === 'Yuklanmoqda...') {
+      document.getElementById('tabs').innerText = 'Maʼlumot kelmadi. Jadval ochiqligini tekshiring.';
+    }
+  }, 10000);
+}
+
+function renderTabs() {
+  const games = [...new Set(allData.map(i => i.oyin))];
+  const tabsDiv = document.getElementById('tabs');
+  tabsDiv.innerHTML = '';
+  games.forEach((game, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (idx === 0 ? ' active' : '');
+    btn.innerText = game;
+    btn.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(game);
+    };
+    tabsDiv.appendChild(btn);
+  });
+  renderProducts(games[0]);
+}
+
+function renderProducts(game) {
+  const prodDiv = document.getElementById('products');
+  prodDiv.innerHTML = '';
+  allData.filter(i => i.oyin === game).forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<div class="title">💎 ' + item.paket + '</div>' +
+      (item.eski_narx ? '<div class="old-price">' + item.eski_narx.toLocaleString() + ' soʻm</div>' : '') +
+      '<div class="price">' + item.narx.toLocaleString() + ' soʻm</div>' +
+      '<button class="btn">Sotib olish</button>';
+    card.querySelector('button').onclick = () => {
+      selectedItem = item;
+      document.getElementById('m-title').innerText = item.oyin + ' - ' + item.paket;
+      document.getElementById('m-price').innerText = 'Narxi: ' + item.narx.toLocaleString() + ' soʻm';
+      document.getElementById('modal').style.display = 'flex';
+    };
+    prodDiv.appendChild(card);
+  });
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+function sendOrder() {
+  const gameId = document.getElementById('game-id').value.trim();
+  if (!gameId) { alert('Oʻyin ID raqamingizni kiriting!'); return; }
+  const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+    ? window.Telegram.WebApp.initDataUnsafe.user : null;
+  const kim = u ? (u.username ? '@' + u.username : u.first_name) + ' (ID: ' + u.id + ')' : 'nomaʼlum';
+  const msg = '🛒 Yangi buyurtma!\n👤 Xaridor: ' + kim +
+    '\n🎮 Oʻyin: ' + selectedItem.oyin +
+    '\n💎 Paket: ' + selectedItem.paket +
+    '\n💰 Narx: ' + selectedItem.narx + ' soʻm' +
+    '\n🆔 ID: ' + gameId;
+  const link = 'https://t.me/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
+  if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(link);
+  else window.open(link, '_blank');
+}
+
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+loadData();
+</script>
 </body>
 </html>
