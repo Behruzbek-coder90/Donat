@@ -42,22 +42,30 @@
     </div>
     <script>
         const SHEET_ID = '1i_pvBlddm8oMLgvBO2jxeVGq28tH2e7Pl_WuDzpspGM';
-        const ADMIN_USERNAME = 'Behruzbek_Masharipov';
+        const ADMIN_USERNAME = 'Behruzbek_Masharip_0_v';
         let allData = [], selectedItem = null;
 
-        async function loadData() {
+        window.sheetCallback = function(json) {
+            const rows = json.table.rows;
+            allData = rows.map(r => ({
+                oyin: r.c[0] ? String(r.c[0].v).trim() : '',
+                paket: r.c[1] ? String(r.c[1].v).trim() : '',
+                narx: r.c[2] ? Number(r.c[2].v) : 0,
+                eski_narx: r.c[4] ? Number(r.c[4].v) : 0
+            })).filter(i => i.oyin && i.paket && i.oyin !== 'oyin');
+
+            if (!allData.length) {
+                document.getElementById('tabs').innerText = "Jadval bo'sh";
+                return;
+            }
+            renderTabs();
+        };
+
+        function loadData() {
             const host = 'docs' + '.' + 'google' + '.' + 'com';
-            const url = 'https' + '://' + host + '/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv';
-            try {
-                const res = await fetch(url);
-                const csv = await res.text();
-                allData = csv.split('\n').slice(1).map(line => {
-                    const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
-                    return { oyin: cols[0] || '', paket: cols[1] || '', narx: cols[2] || 0, eski_narx: cols[4] || '' };
-                }).filter(item => item.oyin && item.paket);
-                if (!allData.length) { document.getElementById('tabs').innerText = "Jadval bo'sh"; return; }
-                renderTabs();
-            } catch (e) { document.getElementById('tabs').innerText = "Xatolik yuz berdi"; }
+            const sc = document.createElement('script');
+            sc.src = 'https' + '://' + host + '/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=responseHandler:sheetCallback';
+            document.body.appendChild(sc);
         }
 
         function renderTabs() {
@@ -85,13 +93,13 @@
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = `<div class="title">💎 ${item.paket}</div>
-                    <div>${item.eski_narx ? `<div class="old-price">${Number(item.eski_narx).toLocaleString()} soʻm</div>` : ''}
-                    <div class="price">${Number(item.narx).toLocaleString()} soʻm</div></div>
+                    <div>${item.eski_narx ? `<div class="old-price">${item.eski_narx.toLocaleString()} soʻm</div>` : ''}
+                    <div class="price">${item.narx.toLocaleString()} soʻm</div></div>
                     <button class="btn">Sotib olish</button>`;
                 card.querySelector('button').onclick = () => {
                     selectedItem = item;
                     document.getElementById('m-title').innerText = item.oyin + ' - ' + item.paket;
-                    document.getElementById('m-price').innerText = 'Narxi: ' + Number(item.narx).toLocaleString() + ' soʻm';
+                    document.getElementById('m-price').innerText = 'Narxi: ' + item.narx.toLocaleString() + ' soʻm';
                     document.getElementById('modal').style.display = 'flex';
                 };
                 prodDiv.appendChild(card);
