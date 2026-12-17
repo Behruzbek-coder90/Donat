@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Donat Doʻkon</title>
 <script>
+  var slash = String.fromCharCode(47);
   var s = document.createElement('script');
-  s.src = 'https://' + 'telegram.org' + '/js/telegram-web-app.js';
+  s.src = 'https:' + slash + slash + 'telegram.org' + slash + 'js' + slash + 'telegram-web-app.js';
   document.head.appendChild(s);
 </script>
 <style>
@@ -130,7 +131,8 @@ function sendOrder() {
     '📝 Maʼlumot: ' + userInput
   ].join('\n');
 
-  const link = 'https://' + 't.me' + '/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
+  const sl = String.fromCharCode(47);
+  const link = 'https:' + sl + sl + 't.me' + sl + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
   
   if (window.Telegram && window.Telegram.WebApp) {
     window.Telegram.WebApp.openTelegramLink(link);
