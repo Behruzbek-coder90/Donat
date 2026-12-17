@@ -4,104 +4,63 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Donat Doʻkon</title>
-<script>
-window.onerror = function (m, s, l) {
-  document.body.innerHTML = '<pre style="color:#fff;padding:15px;white-space:pre-wrap">Xato: ' + m + ' (qator ' + l + ')</pre>';
-};
-</script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
-body{font-family:sans-serif;background:#121212;color:#fff;margin:0;padding:15px}
-h2{text-align:center;font-size:20px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px}
-.tab{background:#242424;color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:bold;white-space:nowrap;flex-shrink:0}
-.tab.active{background:#2ea6ff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#1e1e1e;border-radius:14px;padding:14px;text-align:center;border:1px solid #333}
-.title{font-size:16px;font-weight:bold;margin-bottom:8px}
-.old-price{text-decoration:line-through;color:#ff5e5e;font-size:12px}
-.price{font-size:17px;font-weight:bold;color:#4cd964;margin:4px 0 12px}
-.btn{background:#2ea6ff;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;width:100%}
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);justify-content:center;align-items:center}
-.modal-content{background:#1e1e1e;padding:20px;border-radius:16px;width:85%;max-width:320px;text-align:center}
-input{width:90%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid #444;background:#2c2c2c;color:#fff}
+  body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 15px; }
+  h2 { text-align: center; font-size: 20px; margin-bottom: 15px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
+  .tab { background: #242424; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+  .tab.active { background: #2ea6ff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: #1e1e1e; border-radius: 14px; padding: 14px; text-align: center; border: 1px solid #333; position: relative; }
+  .badge { position: absolute; top: 8px; right: 8px; background: #ff3b30; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 6px; }
+  .title { font-size: 16px; font-weight: bold; margin: 10px 0 6px; }
+  .old-price { text-decoration: line-through; color: #888; font-size: 12px; }
+  .price { font-size: 17px; font-weight: bold; color: #4cd964; margin: 4px 0 12px; }
+  .btn { background: #2ea6ff; color: #fff; border: none; padding: 10px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; }
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; }
+  .modal-content { background: #1e1e1e; padding: 20px; border-radius: 16px; width: 85%; max-width: 320px; text-align: center; border: 1px solid #333; }
+  input { width: 90%; padding: 12px; margin: 12px 0; border-radius: 10px; border: 1px solid #444; background: #2c2c2c; color: #fff; font-size: 14px; }
 </style>
 </head>
 <body>
-<h2>🎮 Oʻyinlar Donat Doʻkoni</h2>
-<div id="tabs" class="tabs">Yuklanmoqda...</div>
+
+<h2>🎮 Donat va TG Xizmatlar</h2>
+<div id="tabs" class="tabs"></div>
 <div id="products" class="grid"></div>
 
 <div id="modal" class="modal">
   <div class="modal-content">
-    <h3 id="m-title">Paket</h3>
-    <p id="m-price" style="color:#4cd964;font-weight:bold"></p>
-    <input type="text" id="game-id" placeholder="Oʻyin ID (va Server ID) kiriting">
+    <h3 id="m-title" style="margin-top:0">Paket</h3>
+    <p id="m-price" style="color:#4cd964; font-weight:bold"></p>
+    <input type="text" id="user-input" placeholder="Ma'lumot kiriting">
     <button class="btn" onclick="sendOrder()">✅ Buyurtma berish</button>
-    <button class="btn" style="background:#555;margin-top:8px" onclick="closeModal()">Bekor qilish</button>
+    <button class="btn" style="background:#444; margin-top:8px" onclick="closeModal()">Bekor qilish</button>
   </div>
 </div>
 
 <script>
-const SHEET_ID = '1i_pvBlddm8oMLgvBO2jxeVGq28tH2e7Pl_WuDzpspGM';
-const ADMIN_USERNAME = 'Behruzbek_Masharip_0_v';
-let allData = [], selectedItem = null, loaded = false;
+const ADMIN_USERNAME = 'BehruzbekMasharipov';
 
-function cellText(c) { return c && c.v != null ? String(c.v).trim() : ''; }
-function cellNum(c) { return c && c.v != null ? Number(String(c.v).replace(/[^\d.]/g, '')) || 0 : 0; }
+const shopItems = [
+  { oyin: 'PUBG Mobile', paket: '60 UC', narx: 11000, eski_narx: 15000, savol: 'PUBG ID raqamingizni kiriting' },
+  { oyin: 'PUBG Mobile', paket: '325 UC', narx: 52000, eski_narx: 65000, savol: 'PUBG ID raqamingizni kiriting' },
+  { oyin: 'Mobile Legends', paket: '86 Almaz', narx: 15000, eski_narx: 20000, savol: 'ID va (Server ID) kiriting' },
+  { oyin: 'TG Stars & Premium', paket: '50 Stars ⭐️', narx: 12000, eski_narx: 16000, savol: 'Telegram @username kiriting' },
+  { oyin: 'TG Stars & Premium', paket: 'Premium 1 oy', narx: 38000, eski_narx: 45000, savol: 'Telegram @username kiriting' },
+  { oyin: 'Kanal Reklama', paket: '24 soat Top', narx: 25000, eski_narx: 40000, savol: 'Reklama posti havolasini kiriting' }
+];
 
-function handleJson(json) {
-  const tabsDiv = document.getElementById('tabs');
-  if (!json || !json.table) {
-    const err = json && json.errors ? json.errors.map(e => e.detailed_message || e.message).join(' | ') : 'Javob notoʻgʻri';
-    tabsDiv.innerText = 'Google xatosi: ' + err;
-    return;
-  }
-  loaded = true;
-  let lastGame = '';
-  allData = json.table.rows.map(r => {
-    const c = r.c || [];
-    const g = cellText(c[0]);
-    if (g) lastGame = g;
-    return { oyin: lastGame, paket: cellText(c[1]), narx: cellNum(c[2]), eski_narx: cellNum(c[3]) };
-  }).filter(i => i.oyin && i.paket && i.narx > 0);
+let selectedItem = null;
 
-  if (!allData.length) { tabsDiv.innerText = "Jadval bo'sh yoki ustunlar mos emas"; return; }
-  renderTabs();
-}
-
-function loadJsonp() {
-  window.google = { visualization: { Query: { setResponse: handleJson } } };
-  const sc = document.createElement('script');
-  sc.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json';
-  sc.onerror = () => { document.getElementById('tabs').innerText = 'Jadval yuklanmadi. Jadval ochiq ekanini tekshiring.'; };
-  document.body.appendChild(sc);
-}
-
-async function loadData() {
-  try {
-    const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json';
-    const res = await fetch(url);
-    const text = await res.text();
-    const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    handleJson(json);
-  } catch (e) {
-    loadJsonp();
-  }
-  setTimeout(() => {
-    if (!loaded && document.getElementById('tabs').innerText === 'Yuklanmoqda...') {
-      document.getElementById('tabs').innerText = 'Maʼlumot kelmadi. Jadval ochiqligini tekshiring.';
-    }
-  }, 10000);
-}
-
-function renderTabs() {
-  const games = [...new Set(allData.map(i => i.oyin))];
+function initApp() {
+  const games = [...new Set(shopItems.map(item => item.oyin))];
   const tabsDiv = document.getElementById('tabs');
   tabsDiv.innerHTML = '';
-  games.forEach((game, idx) => {
+
+  games.forEach((game, index) => {
     const btn = document.createElement('button');
-    btn.className = 'tab' + (idx === 0 ? ' active' : '');
+    btn.className = 'tab' + (index === 0 ? ' active' : '');
     btn.innerText = game;
     btn.onclick = () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -110,52 +69,78 @@ function renderTabs() {
     };
     tabsDiv.appendChild(btn);
   });
-  renderProducts(games[0]);
+
+  if (games.length > 0) {
+    renderProducts(games[0]);
+  }
 }
 
 function renderProducts(game) {
   const prodDiv = document.getElementById('products');
   prodDiv.innerHTML = '';
-  allData.filter(i => i.oyin === game).forEach(item => {
+
+  shopItems.filter(item => item.oyin === game).forEach(item => {
+    const discount = item.eski_narx > item.narx 
+      ? Math.round(((item.eski_narx - item.narx) / item.eski_narx) * 100) 
+      : 0;
+
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = '<div class="title">💎 ' + item.paket + '</div>' +
-      (item.eski_narx ? '<div class="old-price">' + item.eski_narx.toLocaleString() + ' soʻm</div>' : '') +
-      '<div class="price">' + item.narx.toLocaleString() + ' soʻm</div>' +
-      '<button class="btn">Sotib olish</button>';
+    card.innerHTML = `
+      ${discount > 0 ? `<div class="badge">-${discount}%</div>` : ''}
+      <div class="title">💎 ${item.paket}</div>
+      ${item.eski_narx > 0 ? `<div class="old-price">${item.eski_narx.toLocaleString()} soʻm</div>` : ''}
+      <div class="price">${item.narx.toLocaleString()} soʻm</div>
+      <button class="btn">Sotib olish</button>
+    `;
+
     card.querySelector('button').onclick = () => {
       selectedItem = item;
-      document.getElementById('m-title').innerText = item.oyin + ' - ' + item.paket;
+      document.getElementById('m-title').innerText = item.oyin + ' — ' + item.paket;
       document.getElementById('m-price').innerText = 'Narxi: ' + item.narx.toLocaleString() + ' soʻm';
+      document.getElementById('user-input').placeholder = item.savol;
+      document.getElementById('user-input').value = '';
       document.getElementById('modal').style.display = 'flex';
     };
+
     prodDiv.appendChild(card);
   });
 }
 
-function closeModal() { document.getElementById('modal').style.display = 'none'; }
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
 
 function sendOrder() {
-  const gameId = document.getElementById('game-id').value.trim();
-  if (!gameId) { alert('Oʻyin ID raqamingizni kiriting!'); return; }
-  const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
-    ? window.Telegram.WebApp.initDataUnsafe.user : null;
-  const kim = u ? (u.username ? '@' + u.username : u.first_name) + ' (ID: ' + u.id + ')' : 'nomaʼlum';
-  const msg = '🛒 Yangi buyurtma!\n👤 Xaridor: ' + kim +
-    '\n🎮 Oʻyin: ' + selectedItem.oyin +
-    '\n💎 Paket: ' + selectedItem.paket +
-    '\n💰 Narx: ' + selectedItem.narx + ' soʻm' +
-    '\n🆔 ID: ' + gameId;
-  const link = 'https://t.me/' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
-  if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(link);
-  else window.open(link, '_blank');
+  const userInput = document.getElementById('user-input').value.trim();
+  if (!userInput) {
+    alert(selectedItem.savol + '!');
+    return;
+  }
+
+  const msg = [
+    '🛒 Yangi buyurtma!',
+    '📂 Boʻlim: ' + selectedItem.oyin,
+    '💎 Paket: ' + selectedItem.paket,
+    '💰 Narx: ' + selectedItem.narx.toLocaleString() + ' soʻm',
+    '📝 Maʼlumot: ' + userInput
+  ].join('\n');
+
+  const link = 'https://t.me' + ADMIN_USERNAME + '?text=' + encodeURIComponent(msg);
+  
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.openTelegramLink(link);
+  } else {
+    window.open(link, '_blank');
+  }
 }
 
 if (window.Telegram && window.Telegram.WebApp) {
   window.Telegram.WebApp.ready();
   window.Telegram.WebApp.expand();
 }
-loadData();
+
+initApp();
 </script>
 </body>
 </html>
